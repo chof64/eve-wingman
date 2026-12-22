@@ -1,6 +1,8 @@
 package app
 
 import (
+	"os"
+
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
 	"go.laravel.com/db"
@@ -11,6 +13,7 @@ import (
 	"github.com/chof64/eve-wingman/database/migrations"
 	"github.com/chof64/eve-wingman/database/schema"
 	"github.com/chof64/eve-wingman/routes"
+	"github.com/chof64/eve-wingman/routes/sde"
 	"github.com/chof64/eve-wingman/services"
 )
 
@@ -22,16 +25,20 @@ func Options() laravel.Options {
 			Health:    "/up",
 		},
 		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
-			m.Replace(middleware.HandleCORS{
+			cors := middleware.HandleCORS{
 				Paths: []string{"*"},
-			})
+			}
+			if origin := os.Getenv("FRONTEND_ORIGIN"); origin != "" {
+				cors.AllowedOrigins = []string{origin}
+			}
+			m.Replace(cors)
 		},
 
 		Drivers:    []db.Driver{postgres.Driver, sqlite.Driver},
 		Migrations: migrations.All,
 		Schema:     schema.Dumps,
 
-		Commands: Commands,
+		Commands: []laravel.Command{&sde.EveSDEImport{}},
 
 		Services: laravel.BuildServices(services.New),
 	}

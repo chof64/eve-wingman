@@ -3,7 +3,7 @@ import type { RegionPreset, SdeStatus, Snapshot, TradeRoutesResponse, TradeSetti
 // Base URL of the backend API. Empty by default (same origin, via the dev
 // proxy or a same-domain production setup); set VITE_API_BASE to the backend
 // origin when the frontend is deployed on its own domain.
-const apiBase: string = import.meta.env.VITE_API_BASE ?? ''
+const apiBase: string = import.meta.env.VITE_API_BASE?.replace(/\/$/, '') ?? ''
 
 export class ApiError extends Error {
   status: number

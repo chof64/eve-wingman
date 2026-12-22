@@ -82,8 +82,7 @@ Monorepo: the Go API lives in `backend/`, the SPA in `frontend/`.
   resolution, `eve:sde-import` command)
 - `backend/shared/esi/` — ESI market client (paged, concurrent,
   retried) used by all features
-- `backend/app/` — application assembly (`Options()`, console command
-  registry)
+- `backend/app/` — application assembly (`Options()`, console commands)
 - `backend/services/` — shared clients built once (ESI market client)
 - `backend/database/migrations/` — forward-only migrations
 - `frontend/src/features/` — one folder per screen (`trade-finder`,

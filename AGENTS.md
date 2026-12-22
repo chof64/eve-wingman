@@ -9,8 +9,8 @@ server-rendered frontend.
 ## Project Layout
 
 - `backend/app/` — Application assembly: `Options()` (API routes at
-  `/`, CORS, drivers, migrations) plus the console command registry;
-  commands live with their features.
+  `/`, CORS, drivers, migrations, console commands); commands live
+  with their features.
 - `backend/routes/` — `api.go` wires the JSON API served at `/*`, plus
   one vertical package per feature, each owning its routes, HTTP
   handler, and domain code: `trade-routes`, `market-snapshots`
