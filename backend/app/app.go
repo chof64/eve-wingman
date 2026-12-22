@@ -34,6 +34,8 @@ func Options() laravel.Options {
 			m.Replace(cors)
 		},
 
+		Configure: configure,
+
 		Drivers:    []db.Driver{postgres.Driver, sqlite.Driver},
 		Migrations: migrations.All,
 		Schema:     schema.Dumps,
@@ -41,5 +43,17 @@ func Options() laravel.Options {
 		Commands: []laravel.Command{&sde.EveSDEImport{}},
 
 		Services: laravel.BuildServices(services.New),
+	}
+}
+
+// configure points the default connection at the pooler when DB_POOLED_URL
+// is set, else at DB_URL, and exposes DB_URL as the direct connection that
+// migrations run on with `migrate --database direct`.
+func configure(cfg *config.Config, env *config.Env) {
+	direct := env.String("DB_URL", "")
+	cfg.Database.URL = env.String("DB_POOLED_URL", direct)
+	cfg.Database.ReadHosts = env.List("DB_REPLICAS_URL")
+	cfg.Database.Connections = map[string]config.Connection{
+		"direct": {URL: direct},
 	}
 }
