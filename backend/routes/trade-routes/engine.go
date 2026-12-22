@@ -5,8 +5,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/chof64/eve-wingman/features/market-snapshots"
-	"github.com/chof64/eve-wingman/features/sde"
+	"github.com/chof64/eve-wingman/routes/market-snapshots"
+	"github.com/chof64/eve-wingman/routes/sde"
 )
 
 // FindRoutes ranks the profitable hauls hidden in market orders. Orders at

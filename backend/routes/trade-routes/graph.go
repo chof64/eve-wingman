@@ -1,7 +1,7 @@
 package traderoutes
 
 import (
-	"github.com/chof64/eve-wingman/features/sde"
+	"github.com/chof64/eve-wingman/routes/sde"
 )
 
 // Graph routes ships through the stargate network. Every jump costs the

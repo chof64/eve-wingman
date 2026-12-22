@@ -3,9 +3,9 @@ package traderoutes_test
 import (
 	"testing"
 
-	"github.com/chof64/eve-wingman/features/market-snapshots"
-	"github.com/chof64/eve-wingman/features/sde"
-	"github.com/chof64/eve-wingman/features/trade-routes"
+	"github.com/chof64/eve-wingman/routes/market-snapshots"
+	"github.com/chof64/eve-wingman/routes/sde"
+	"github.com/chof64/eve-wingman/routes/trade-routes"
 )
 
 const (

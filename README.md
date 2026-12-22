@@ -11,7 +11,7 @@ grow into appraisals (in the spirit of
 - **Backend:** [Laravel Go](https://laravel.com/go) JSON API on Go 1.27
 - **Database:** PostgreSQL 17 (SQLite in-memory for tests)
 - **Frontend:** static client-side SPA — React 19 + Vite + TanStack Router,
-  served by the backend from `backend/public/` in production
+  deployed on its own with its own `/up` health check
 
 ## Prerequisites
 
@@ -36,16 +36,15 @@ go run . eve:sde-import /path/to/sqlite-latest.sqlite
 # Backend API on http://localhost:8000
 go run . serve
 
-# Frontend dev server on http://localhost:5173 (proxies /api to the backend)
+# Frontend dev server on http://localhost:5173 (proxies API paths to the backend)
 cd ../frontend && npm install && npm run dev
 ```
 
-For a production-feeling setup, build the SPA into `backend/public/` and
-use the backend alone:
+For a production-feeling setup, serve the built SPA against the backend:
 
 ```sh
-cd frontend && npm run build
-cd ../backend && go run . serve
+cd backend && go run . serve
+cd ../frontend && VITE_API_BASE=http://localhost:8000 npm run build && npm run preview
 ```
 
 ## How it works
@@ -56,36 +55,36 @@ cd ../backend && go run . serve
    them into capital- and cargo-limited trips, routes them through the
    stargate graph, and ranks trips by profit per jump.
 
-Region presets (`hubs-main`, `hubs-all`, `all`) live in `backend/features/sde/presets.go`.
+Region presets (`hubs-main`, `hubs-all`, `all`) live in `backend/routes/sde/presets.go`.
 
 ## API
 
 | Method | Path | Description |
 | --- | --- | --- |
-| GET | `/api` | API index |
-| GET | `/api/version` | Framework version |
-| GET | `/api/eve/region-presets` | Region presets with resolved IDs |
-| GET | `/api/eve/sde` | Static-data import status and counts |
-| POST | `/api/eve/market-snapshots` | Fetch ESI orders (`{preset}` or `{regions}`) |
-| POST | `/api/eve/trade-routes` | Ranked trips (`{preset\|regions, settings?}`) |
+| GET | `/version` | Framework version |
+| GET | `/eve/region-presets` | Region presets with resolved IDs |
+| GET | `/eve/sde` | Static-data import status and counts |
+| POST | `/eve/market-snapshots` | Fetch ESI orders (`{preset}` or `{regions}`) |
+| POST | `/eve/trade-routes` | Ranked trips (`{preset\|regions, settings?}`) |
 
-`GET /up` is the health check. Unknown non-API paths serve the SPA's
-`index.html` when the frontend has been built.
+`GET /up` is the backend health check (the frontend serves its own
+`/up`). Unknown paths return JSON 404.
 
 ## Layout
 
 Monorepo: the Go API lives in `backend/`, the SPA in `frontend/`.
 
-- `backend/features/` — one vertical package per feature, each owning
-  its HTTP handler plus domain code: `trade-routes/` (pure route
-  engine, stargate graph), `market-snapshots/` (order store,
-  freshness, ESI refresh), `sde/` (static data, presets, dump
-  import, region resolution), `site/` (API index, SPA fallback)
+- `backend/routes/` — `api.go` wires the JSON API served at `/*`, plus
+  one vertical package per feature, each owning its routes, HTTP
+  handler, and domain code: `trade-routes/` (pure route engine,
+  stargate graph), `market-snapshots/` (order store, freshness, ESI
+  refresh), `sde/` (static data, presets, dump import, region
+  resolution, `eve:sde-import` command)
 - `backend/shared/esi/` — ESI market client (paged, concurrent,
   retried) used by all features
-- `backend/routes/` — `api.go` (JSON API) and `web.go` (SPA fallback)
-  wire feature handlers to URLs
-- `backend/commands/` — console commands (`eve:sde-import`, …)
+- `backend/app/` — application assembly (`Options()`, console command
+  registry)
+- `backend/services/` — shared clients built once (ESI market client)
 - `backend/database/migrations/` — forward-only migrations
 - `frontend/src/features/` — one folder per screen (`trade-finder`,
   `status`); `routes/` holds thin TanStack route shells

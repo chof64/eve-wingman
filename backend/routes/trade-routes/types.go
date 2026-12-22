@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/chof64/eve-wingman/features/market-snapshots"
+	"github.com/chof64/eve-wingman/routes/market-snapshots"
 )
 
 // Transaction moves one item stack from a sell order into a buy order.

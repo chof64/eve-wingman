@@ -11,5 +11,12 @@ import (
 func TestTheAPIReportsLaravelsVersion(t *testing.T) {
 	client := tests.New(t)
 
-	client.GetJSON("/api/version").AssertOK().AssertJSON(map[string]string{"laravel": laravel.Version})
+	client.GetJSON("/version").AssertOK().AssertJSON(map[string]string{"laravel": laravel.Version})
+}
+
+func TestUnknownRoutesReturnJSONNotFound(t *testing.T) {
+	client := tests.New(t)
+
+	client.GetJSON("/no-such-route").AssertNotFound()
+	client.PostJSON("/no-such-route", map[string]any{}).AssertNotFound()
 }

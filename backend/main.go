@@ -3,9 +3,9 @@ package main
 import (
 	laravel "go.laravel.com"
 
-	"github.com/chof64/eve-wingman/bootstrap"
+	"github.com/chof64/eve-wingman/app"
 )
 
 func main() {
-	laravel.Run(bootstrap.Options())
+	laravel.Run(app.Options())
 }

@@ -6,19 +6,18 @@ import (
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
-	"github.com/chof64/eve-wingman/features/market-snapshots"
-	"github.com/chof64/eve-wingman/features/sde"
-	"github.com/chof64/eve-wingman/features/trade-routes"
+	"github.com/chof64/eve-wingman/routes/market-snapshots"
+	"github.com/chof64/eve-wingman/routes/sde"
+	"github.com/chof64/eve-wingman/routes/trade-routes"
 )
 
 func API(route *routing.Router, cfg *config.Config) {
 	route.Get("/version", version)
 
 	eve := route.Prefix("/eve")
-	eve.Get("/region-presets", sde.Index)
-	eve.Get("/sde", sde.Show)
-	eve.Post("/market-snapshots", snapshots.Store)
-	eve.Post("/trade-routes", traderoutes.Store)
+	sde.Routes(eve)
+	snapshots.Routes(eve)
+	traderoutes.Routes(eve)
 }
 
 func version(*web.Request) *web.Response {

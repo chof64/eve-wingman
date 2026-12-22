@@ -2,34 +2,36 @@
 
 EVE Online trading toolkit, organized as a monorepo: a Laravel Go JSON
 API in `backend/` plus a decoupled static SPA (React + Vite + TanStack
-Router) in `frontend/` that the backend serves from `backend/public/`.
-There is no Inertia frontend; web routes only expose `/api` and the SPA
-fallback in `backend/routes/web.go`.
+Router) in `frontend/`. Each deploys on its own and owns its own `/up`
+health check. The backend is API-only: no web routes, no sessions, no
+server-rendered frontend.
 
 ## Project Layout
 
-- `backend/bootstrap/app.go` — Application options: routes, session
-  middleware, postgres + sqlite drivers, migrations, commands, services.
-- `backend/routes/` — `api.go` (JSON API under `/api`), `web.go` (`/api`
-  index and the SPA/JSON fallback).
-- `backend/features/` — One vertical package per feature, each owning
-  its HTTP handler plus domain code: `trade-routes`, `market-snapshots`
-  (package `snapshots`), `sde` (also serves `/region-presets`), `site`.
+- `backend/app/` — Application assembly: `Options()` (API routes at
+  `/`, CORS, drivers, migrations) plus the console command registry;
+  commands live with their features.
+- `backend/routes/` — `api.go` wires the JSON API served at `/*`, plus
+  one vertical package per feature, each owning its routes, HTTP
+  handler, and domain code: `trade-routes`, `market-snapshots`
+  (package `snapshots`), `sde` (also serves `/region-presets` and owns
+  the `eve:sde-import` command).
 - `backend/shared/` — Cross-feature code: `esi` (market client).
 - `backend/services/` — Shared clients built once (`ESI` from
-  `EVE_ESI_BASE`).
-- `backend/commands/` — Console commands (`eve:sde-import`, …).
+  `EVE_ESI_BASE`). Stays separate from `app/`: feature handlers import
+  it, so merging it there would be an import cycle.
 - `backend/database/migrations/` — Forward-only migrations, registered in
   `migrations.All`. Never edit one that has run somewhere shared.
 - `frontend/src/features/` — One folder per screen (`trade-finder`,
   `status`); `routes/` holds thin TanStack route shells.
 - `frontend/src/shared/` — API client, DTO types, formatting helpers.
-- `frontend/` — Standalone Vite SPA; builds into `../backend/public`
-  (gitignored). Dev server proxies `/api` and `/up` to the backend on
-  port 8000.
+- `frontend/` — Standalone Vite SPA; builds to `dist/`, serves its own
+  `/up` from `public/up`. Dev server proxies `/eve` and `/version` to
+  the backend on port 8000. API base overridable via `VITE_API_BASE`
+  (see `.env.example`).
 - `backend/tests/feature/` — HTTP feature tests using `tests.New(t)`
   (in-memory SQLite via `.env.testing`, ESI faked with `httpclienttest`).
-- `backend/features/*/` and `backend/shared/*/` — Pure unit tests live
+- `backend/routes/*/` and `backend/shared/*/` — Pure unit tests live
   beside the code (`engine_test.go`, …).
 
 ## Commands
@@ -49,12 +51,13 @@ fallback in `backend/routes/web.go`.
   from Laravel PHP or other Go frameworks — use the
   `writing-laravel-go-apps` skill to locate and read the exact Markdown
   docs for the installed `go.laravel.com` version.
-- Keep the engine pure: `backend/features/trade-routes` computes trips
+- Keep the engine pure: `backend/routes/trade-routes` computes trips
   from slices and settings with no I/O; snapshot storage and ESI refresh
-  live in `backend/features/market-snapshots` and take the ESI client as
+  live in `backend/routes/market-snapshots` and take the ESI client as
   a parameter.
 - Handlers stay lean and resource-oriented; validate into dedicated input
   structs with `r.Validate`, never into domain structs.
 - `eve_market_orders` and SDE tables use EVE's natural keys via the query
   builder (`db.Table`), not ORM models with auto-increment IDs.
-- Frontend calls same-origin `/api` only; no hardcoded backend host.
+- Frontend calls the API via relative paths by default; the base is
+  configurable via `VITE_API_BASE`, never hardcoded.

@@ -1,12 +1,10 @@
-package commands
+package sde
 
 import (
 	"context"
 
 	laravel "go.laravel.com"
 	"go.laravel.com/console"
-
-	"github.com/chof64/eve-wingman/features/sde"
 )
 
 // EveSDEImport loads EVE static data from a Fuzzwork SQLite dump.
@@ -24,7 +22,7 @@ func (*EveSDEImport) Arguments() []laravel.Argument {
 }
 
 func (*EveSDEImport) Run(ctx context.Context, c *console.Console) error {
-	counts, err := sde.Import(ctx, c.Args[0], func(table string, rows int) {
+	counts, err := Import(ctx, c.Args[0], func(table string, rows int) {
 		c.Linef("%s: %d rows", table, rows)
 	})
 	if err != nil {

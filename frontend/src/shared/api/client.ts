@@ -1,5 +1,10 @@
 import type { RegionPreset, SdeStatus, Snapshot, TradeRoutesResponse, TradeSettings } from './types'
 
+// Base URL of the backend API. Empty by default (same origin, via the dev
+// proxy or a same-domain production setup); set VITE_API_BASE to the backend
+// origin when the frontend is deployed on its own domain.
+const apiBase: string = import.meta.env.VITE_API_BASE ?? ''
+
 export class ApiError extends Error {
   status: number
   errors: Record<string, string[]> | null
@@ -42,13 +47,13 @@ function post<T>(path: string, body: unknown): Promise<T> {
 }
 
 export const api = {
-  regionPresets: () => request<{ presets: RegionPreset[] }>('/api/eve/region-presets'),
-  sdeStatus: () => request<SdeStatus>('/api/eve/sde'),
+  regionPresets: () => request<{ presets: RegionPreset[] }>(`${apiBase}/eve/region-presets`),
+  sdeStatus: () => request<SdeStatus>(`${apiBase}/eve/sde`),
   storeSnapshots: (body: { preset?: string; regions?: number[] }) =>
-    post<{ snapshots: Snapshot[] }>('/api/eve/market-snapshots', body),
+    post<{ snapshots: Snapshot[] }>(`${apiBase}/eve/market-snapshots`, body),
   storeTradeRoutes: (body: {
     preset?: string
     regions?: number[]
     settings?: Partial<TradeSettings>
-  }) => post<TradeRoutesResponse>('/api/eve/trade-routes', body),
+  }) => post<TradeRoutesResponse>(`${apiBase}/eve/trade-routes`, body),
 }

@@ -5,8 +5,8 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
-	"github.com/chof64/eve-wingman/features/market-snapshots"
-	"github.com/chof64/eve-wingman/features/sde"
+	"github.com/chof64/eve-wingman/routes/market-snapshots"
+	"github.com/chof64/eve-wingman/routes/sde"
 	"github.com/chof64/eve-wingman/services"
 )
 

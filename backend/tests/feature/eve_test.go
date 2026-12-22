@@ -14,7 +14,7 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/httpclienttest"
 
-	"github.com/chof64/eve-wingman/features/sde"
+	"github.com/chof64/eve-wingman/routes/sde"
 	"github.com/chof64/eve-wingman/tests"
 
 	_ "modernc.org/sqlite"
@@ -145,7 +145,7 @@ func lenientTradeRequest(regions []int) map[string]any {
 func TestSDEStatusReportsAnEmptyDatabase(t *testing.T) {
 	client := tests.New(t)
 
-	client.GetJSON("/api/eve/sde").
+	client.GetJSON("/eve/sde").
 		AssertOK().
 		AssertJSONPath("imported", false).
 		AssertJSONPath("counts.eve_regions", 0)
@@ -155,7 +155,7 @@ func TestRegionPresetsList(t *testing.T) {
 	client := tests.New(t)
 	seedUniverse(t, client.Context())
 
-	res := client.GetJSON("/api/eve/region-presets").AssertOK()
+	res := client.GetJSON("/eve/region-presets").AssertOK()
 	res.AssertJSONCount("presets", 3)
 	res.AssertJSONPath("presets.0.name", "hubs-main")
 	res.AssertJSONPath("presets.2.name", "all")
@@ -201,7 +201,7 @@ func TestSDEImportLoadsADump(t *testing.T) {
 		t.Errorf("counts = %v", counts)
 	}
 
-	client.GetJSON("/api/eve/sde").
+	client.GetJSON("/eve/sde").
 		AssertOK().
 		AssertJSONPath("imported", true).
 		AssertJSONPath("counts.eve_regions", 1).
@@ -217,7 +217,7 @@ func TestTradeRoutesFindTripsFromLiveOrders(t *testing.T) {
 		10000043: {esiOrder(2, testStationAmarr, testSystemAmarr, 10000043, 200, 100, true)},
 	})
 
-	res := client.PostJSON("/api/eve/trade-routes", lenientTradeRequest([]int{10000002, 10000043})).AssertOK()
+	res := client.PostJSON("/eve/trade-routes", lenientTradeRequest([]int{10000002, 10000043})).AssertOK()
 	res.AssertJSONCount("trips", 1)
 	res.AssertJSONPath("trips.0.profit", 9800.0)
 	res.AssertJSONPath("trips.0.jumps", 2)
@@ -236,8 +236,8 @@ func TestTradeRoutesReuseFreshSnapshots(t *testing.T) {
 	})
 
 	request := lenientTradeRequest([]int{10000002, 10000043})
-	client.PostJSON("/api/eve/trade-routes", request).AssertOK()
-	client.PostJSON("/api/eve/trade-routes", request).AssertOK()
+	client.PostJSON("/eve/trade-routes", request).AssertOK()
+	client.PostJSON("/eve/trade-routes", request).AssertOK()
 
 	if got := calls.Load(); got != 2 {
 		t.Errorf("ESI requests = %d, want 2 (one fetch per region, then cached)", got)
@@ -247,7 +247,7 @@ func TestTradeRoutesReuseFreshSnapshots(t *testing.T) {
 func TestTradeRoutesNeedStaticData(t *testing.T) {
 	client := tests.New(t)
 
-	client.PostJSON("/api/eve/trade-routes", lenientTradeRequest([]int{10000002})).
+	client.PostJSON("/eve/trade-routes", lenientTradeRequest([]int{10000002})).
 		AssertStatus(http.StatusUnprocessableEntity)
 }
 
@@ -257,21 +257,21 @@ func TestTradeRoutesValidateInput(t *testing.T) {
 
 	preset := "hubs-main"
 	// A preset and explicit regions together are rejected.
-	client.PostJSON("/api/eve/trade-routes", map[string]any{
+	client.PostJSON("/eve/trade-routes", map[string]any{
 		"preset":  preset,
 		"regions": []int{10000002},
 	}).AssertStatus(http.StatusUnprocessableEntity)
 
 	// Unknown presets are rejected.
-	client.PostJSON("/api/eve/trade-routes", map[string]any{"preset": "nope"}).
+	client.PostJSON("/eve/trade-routes", map[string]any{"preset": "nope"}).
 		AssertStatus(http.StatusUnprocessableEntity)
 
 	// Unknown regions are rejected.
-	client.PostJSON("/api/eve/trade-routes", map[string]any{"regions": []int{1}}).
+	client.PostJSON("/eve/trade-routes", map[string]any{"regions": []int{1}}).
 		AssertStatus(http.StatusUnprocessableEntity)
 
 	// Settings ranges are enforced.
-	client.PostJSON("/api/eve/trade-routes", map[string]any{
+	client.PostJSON("/eve/trade-routes", map[string]any{
 		"regions":  []int{10000002},
 		"settings": map[string]any{"accounting_skill": 9},
 	}).AssertStatus(http.StatusUnprocessableEntity)
@@ -285,7 +285,7 @@ func TestMarketSnapshotsStore(t *testing.T) {
 		10000002: {esiOrder(1, testStationJita, testSystemJita, 10000002, 100, 100, false)},
 	})
 
-	res := client.PostJSON("/api/eve/market-snapshots", map[string]any{
+	res := client.PostJSON("/eve/market-snapshots", map[string]any{
 		"regions": []int{10000002},
 	}).AssertOK()
 	res.AssertJSONCount("snapshots", 1)
@@ -309,7 +309,7 @@ func TestTradeRoutesAcceptPresets(t *testing.T) {
 	// trips exist.
 	fakeMarketOrders(t, client, map[int][]map[string]any{})
 
-	res := client.PostJSON("/api/eve/trade-routes", map[string]any{
+	res := client.PostJSON("/eve/trade-routes", map[string]any{
 		"preset":   "hubs-main",
 		"settings": lenientTradeRequest(nil)["settings"],
 	}).AssertOK()

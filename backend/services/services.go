@@ -13,7 +13,7 @@ type Services struct {
 	ESI *esi.Client
 }
 
-func New(env *config.Env, app *laravel.App) Services {
+func New(env *config.Env, _ *laravel.App) Services {
 	return Services{
 		ESI: esi.NewClient(env.String("EVE_ESI_BASE", esi.DefaultBase)),
 	}

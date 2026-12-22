@@ -11,13 +11,10 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      '/api': 'http://localhost:8000',
-      '/up': 'http://localhost:8000',
+      // API paths served by the backend on port 8000. Each app owns its
+      // own /up, so only API prefixes proxy.
+      '/eve': 'http://localhost:8000',
+      '/version': 'http://localhost:8000',
     },
-  },
-  build: {
-    // The Go backend serves backend/public/ directly; keep its own files in place.
-    outDir: '../backend/public',
-    emptyOutDir: false,
   },
 })
